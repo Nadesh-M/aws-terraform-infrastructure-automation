@@ -11,7 +11,7 @@ An **Infrastructure as Code (IaC)** project that provisions and manages AWS netw
 | **IaC & Provider** | Terraform, AWS Provider (`hashicorp/aws` `v6.74.0`) |
 | **Cloud Networking** | Amazon VPC, Public Subnet, Internet Gateway, Route Table |
 | **Compute & OS** | Amazon EC2 (`t3.micro`), Amazon Linux 2023, Nginx |
-| **Workstation** | Visual Studio Code, Windows PowerShell |
+| **Workstation** | Visual Studio Code, Windows PowerShell, Git & GitHub |
 
 ---
 
@@ -37,6 +37,36 @@ An **Infrastructure as Code (IaC)** project that provisions and manages AWS netw
 | **Availability Zone** | `ap-south-2a` |
 | **EC2 Instance** | `t3.micro` (`Terraform-Web-Server`) |
 | **Operating System / Web** | Amazon Linux 2023 / Nginx |
+
+---
+
+## Prerequisites
+
+- [Terraform](https://developer.hashicorp.com/terraform/install) installed (check with `terraform -version`)
+- [AWS CLI](https://aws.amazon.com/cli/) configured with `aws configure`, using an IAM user with EC2 and VPC permissions
+- An AWS account (review pricing for your region before applying)
+
+---
+
+## How to Run
+
+```bash
+git clone https://github.com/Nadesh-M/aws-terraform-infrastructure.git
+cd aws-terraform-infrastructure
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+```
+
+### Cleanup
+
+To avoid unnecessary AWS charges, destroy the resources when you are done:
+
+```bash
+terraform destroy
+```
 
 ---
 
@@ -71,13 +101,20 @@ terraform state list
 
 ### 4. Provisioned AWS Resources
 
+**Created in this apply (5):**
+
 | Resource Address | AWS Resource | Name Tag | Description |
 | --- | --- | --- | --- |
 | `aws_vpc.main` | VPC | `DevOps-VPC` | Dedicated virtual network (`10.0.0.0/16`) |
 | `aws_subnet.public` | Public Subnet | `DevOps-Public-Subnet` | Public subnet (`10.0.1.0/24`, `ap-south-2a`) |
 | `aws_internet_gateway.igw` | Internet Gateway | `DevOps-Internet-Gateway` | Provides internet access for the VPC |
 | `aws_route_table.public` | Route Table | `DevOps-Public-Route-Table` | Routes `0.0.0.0/0` to Internet Gateway |
-| `aws_route_table_association.public` | Route Table Association | — | Associates `DevOps-Public-Subnet` with `DevOps-Public-Route-Table` |
+| `aws_route_table_association.public` | Route Table Association | n/a | Associates `DevOps-Public-Subnet` with `DevOps-Public-Route-Table` |
+
+**Previously deployed (1):**
+
+| Resource Address | AWS Resource | Name Tag | Description |
+| --- | --- | --- | --- |
 | `aws_instance.web_server` | EC2 Instance | `Terraform-Web-Server` | Existing Terraform-managed web server (`t3.micro`) |
 
 ![AWS Provisioned Resources Overview](screenshot/aws-resources-overview.png)
@@ -112,11 +149,30 @@ Successfully provisioned five new AWS networking resources using Terraform:
 Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
 ```
 
+---
+
+## Security Notes
+
+- AWS credentials are never committed to this repository.
+- `.gitignore` excludes `.terraform/`, `*.tfstate`, and `*.tfvars` so state files and secrets stay local.
+- `.terraform.lock.hcl` is committed on purpose to pin provider versions.
+
+---
+
+## Future Improvements
+
+- Store Terraform state remotely in S3 with DynamoDB state locking
+- Add a security group for the EC2 instance (restrict SSH, allow HTTP)
+- Add a private subnet with a NAT Gateway
+- Refactor networking into reusable Terraform modules
+- Add a GitHub Actions workflow to run `terraform fmt`, `validate`, and `plan` on every pull request
+
+---
+
 ## Skills Demonstrated
 
 - Infrastructure as Code (IaC) & Terraform Configuration
 - AWS VPC, Public Subnet, Internet Gateway & Route Table Management
 - Amazon EC2, Amazon Linux 2023 & Nginx Deployment
 - PowerShell & Visual Studio Code DevOps Workflow
-# linux-server-monitoring-prometheus-grafana
-# linux-server-monitoring-prometheus-grafana
+- Git & GitHub Version Control
